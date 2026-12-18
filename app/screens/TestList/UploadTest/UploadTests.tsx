@@ -13,7 +13,7 @@ import {useToast} from '@ui/use-toast'
 import Papa from 'papaparse'
 import {ChangeEvent, useEffect, useState} from 'react'
 import {LARGE_PAGE_SIZE as PAGE_SIZE} from '~/routes/utilities/constants'
-import {ConstantStrings, MandatoryColumns} from './constants'
+import {ConstantStrings, CsvParseOptions, MandatoryColumns} from './constants'
 
 import {useCustomNavigate} from '@hooks/useCustomNavigate'
 import {ORG_ID} from '~/routes/utilities/constants'
@@ -65,9 +65,7 @@ export default function UploadTests() {
 
     // Passing file data (event.target.files[0]) to parse using Papa.parse
     Papa.parse(event.target.files[0], {
-      header: true,
-      skipEmptyLines: true,
-      dynamicTyping: true,
+      ...CsvParseOptions,
       complete: function ({data}: {data: any[]}) {
         // Checking if the file has any data
         if (data.length === 0) {

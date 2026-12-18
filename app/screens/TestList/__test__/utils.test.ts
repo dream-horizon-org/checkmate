@@ -1,3 +1,5 @@
+import Papa from 'papaparse'
+import {CsvParseOptions} from '../UploadTest/constants'
 import {PropertyListFilter} from '../AddPropertyDialog'
 import {EditableProperties} from '../testTable.interface'
 import {
@@ -86,6 +88,53 @@ describe('convertKeys', () => {
     }
 
     expect(convertKeys(input)).toEqual({})
+  })
+})
+
+describe('CSV test import', () => {
+  it('preserves numeric-looking and boolean-looking text while parsing test IDs', () => {
+    const csv = [
+      'Id,Title,Section,Steps,Automation Id,Expected Result,Description',
+      '42,000123,2026-01-01T00:00:00.000Z,00123,000045,true,false',
+    ].join('\n')
+
+    const {data, errors} = Papa.parse<Record<string, unknown>>(
+      csv,
+      CsvParseOptions,
+    )
+
+    expect(errors).toEqual([])
+    expect(convertKeys(data[0])).toEqual({
+      testId: 42,
+      title: '000123',
+      section: '2026-01-01T00:00:00.000Z',
+      steps: '00123',
+      automationId: '000045',
+      expectedResult: 'true',
+      description: 'false',
+    })
+  })
+
+  it('omits blank optional fields and keeps a prefixed test ID', () => {
+    const csv =
+      'Id,Title,Section,Steps,Automation Id\nC42,Sample Title,Section,,'
+    const {data} = Papa.parse<Record<string, unknown>>(csv, CsvParseOptions)
+
+    expect(convertKeys(data[0])).toEqual({
+      testId: 42,
+      title: 'Sample Title',
+      section: 'Section',
+    })
+  })
+
+  it('leaves a blank test ID absent so it can be auto-generated', () => {
+    const csv = 'Id,Title,Section\n,Sample Title,Section'
+    const {data} = Papa.parse<Record<string, unknown>>(csv, CsvParseOptions)
+
+    expect(convertKeys(data[0])).toEqual({
+      title: 'Sample Title',
+      section: 'Section',
+    })
   })
 })
 
