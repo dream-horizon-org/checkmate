@@ -1,3 +1,10 @@
+export const CsvParseOptions = {
+  header: true,
+  skipEmptyLines: true,
+  // Preserve text exactly as provided; only the optional test ID is numeric.
+  dynamicTyping: (field: string | number) => field === 'Id',
+}
+
 export const ConstantStrings = {
   CsvValidColumnsMessage: 'Please provide valid columns',
 }

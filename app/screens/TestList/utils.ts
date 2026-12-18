@@ -88,10 +88,11 @@ export function convertKeys(input: {[key: string]: any}): {
 
   Object.keys(input).forEach((key) => {
     const newKey = AllowedColumns[key as keyof typeof AllowedColumns] || key
-    if (input[key] !== null && input[key] !== undefined) {
+    const value = input[key]
+    if (value !== null && value !== undefined && value !== '') {
       if (newKey === 'testId') {
-        convertedObject[newKey] = extractNumber(input[key])
-      } else convertedObject[newKey] = input[key]
+        convertedObject[newKey] = extractNumber(value)
+      } else convertedObject[newKey] = value
     }
   })
   return convertedObject
